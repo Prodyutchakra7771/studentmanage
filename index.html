@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Class Teacher Student Directory</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --call: #16a34a;
+      --wa: #059669;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .header-top h1 { margin: 0; font-size: 1.15rem; }
+    .count-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .toolbar input, .toolbar select {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .toolbar input { flex: 1; }
+    .toolbar select { width: 110px; background: #fff; }
+
+    .backup-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 0;
+      justify-content: flex-end;
+    }
+    .btn-sm {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .student-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-top { display: flex; gap: 12px; align-items: center; }
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      border: 2px solid var(--primary-light);
+      cursor: pointer;
+    }
+    .info { flex: 1; min-width: 0; }
+    .info-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .student-name { font-weight: 700; font-size: 1.05rem; margin: 0; }
+    .roll-tag {
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .meta { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+    .notes {
+      font-size: 0.8rem;
+      background: #f8fafc;
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      color: #334155;
+      border-left: 3px solid var(--primary-light);
+    }
+
+    .parent-actions {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .parent-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .parent-label { color: #334155; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .action-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-call, .btn-wa {
+      text-decoration: none;
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-call { background: var(--call); }
+    .btn-wa { background: var(--wa); }
+
+    .card-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+    }
+    .link-btn { background: none; border: none; padding: 2px 4px; font-weight: 600; cursor: pointer; }
+    .edit-btn { color: var(--primary-light); }
+    .del-btn { color: var(--danger); }
+
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.4);
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      z-index: 50;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .modal.active { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-content {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 10px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h2 { margin: 0; font-size: 1.1rem; }
+    .form-group { margin-bottom: 10px; }
+    .form-row { display: flex; gap: 10px; }
+    .form-row .form-group { flex: 1; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input[type="text"], input[type="tel"], input[type="number"], textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .photo-preview-wrap { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .photo-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #e2e8f0; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      flex: 1; background: var(--primary); color: #fff; border: none;
+      padding: 11px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-cancel {
+      background: #e2e8f0; color: #1e293b; border: none;
+      padding: 11px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Fullscreen Photo Viewer */
+    .photo-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 60; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
+    }
+    .photo-modal.active { display: flex; }
+    .photo-modal img { max-width: 92vw; max-height: 75vh; border-radius: 12px; border: 3px solid #fff; }
+    .photo-modal p { color: #fff; font-weight: 600; margin-top: 12px; font-size: 1.05rem; }
+
+    .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Student Register</h1>
+    <span class="count-badge" id="studentCount">0 Students</span>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search name, roll no, or phone..." />
+    <select id="classFilter">
+      <option value="ALL">All Classes</option>
+    </select>
+  </div>
+</header>
+
+<div class="backup-bar">
+  <button class="btn-sm" onclick="exportBackup()">⬇ Export Backup</button>
+  <button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Restore Backup</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+</div>
+
+<div class="container" id="studentList"></div>
+
+<button class="fab" onclick="openModal()">+ Add Student</button>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="studentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Student</h2>
+      <button class="link-btn" onclick="closeModal()" style="font-size:1.2rem;">✕</button>
+    </div>
+    <form id="studentForm" onsubmit="saveStudent(event)">
+      <input type="hidden" id="studentId" />
+
+      <div class="form-group">
+        <label>Student Photo (Camera or Gallery)</label>
+        <div class="photo-preview-wrap">
+          <img id="photoPreview" class="photo-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/%3E%3C/svg%3E" />
+          <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Roll No. *</label>
+          <input type="number" id="rollNo" required placeholder="e.g. 12" />
+        </div>
+        <div class="form-group">
+          <label>Class & Sec *</label>
+          <input type="text" id="classSec" required placeholder="e.g. 8-A" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Student Full Name *</label>
+        <input type="text" id="fullName" required placeholder="Enter student name" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Father's Name</label>
+          <input type="text" id="fatherName" placeholder="Father's name" />
+        </div>
+        <div class="form-group">
+          <label>Father's Phone *</label>
+          <input type="tel" id="fatherPhone" required placeholder="10-digit number" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Mother's Name</label>
+          <input type="text" id="motherName" placeholder="Mother's name" />
+        </div>
+        <div class="form-group">
+          <label>Mother's Phone</label>
+          <input type="tel" id="motherPhone" placeholder="Optional" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Quick Notes (Blood Group / Bus / Remarks)</label>
+        <input type="text" id="notes" placeholder="e.g. B+ | School Bus Route 3" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fullscreen Image Preview -->
+<div class="photo-modal" id="photoViewer" onclick="this.classList.remove('active')">
+  <img id="fullPhotoImg" src="" />
+  <p id="fullPhotoCaption"></p>
+</div>
+
+<script>
+  const DB_NAME = 'ClassStudentDB';
+  const STORE_NAME = 'students';
+  let db;
+  let allStudents = [];
+  let currentPhotoDataUrl = '';
+
+  const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/%3E%3C/svg%3E";
+
+  // Initialize IndexedDB
+  const request = indexedDB.open(DB_NAME, 1);
+  request.onupgradeneeded = (e) => {
+    db = e.target.result;
+    if (!db.objectStoreNames.contains(STORE_NAME)) {
+      db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+    }
+  };
+  request.onsuccess = (e) => {
+    db = e.target.result;
+    loadStudents();
+  };
+
+  function loadStudents() {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    store.getAll().onsuccess = (e) => {
+      allStudents = e.target.result.sort((a, b) => Number(a.rollNo) - Number(b.rollNo));
+      updateClassDropdown();
+      renderStudents();
+    };
+  }
+
+  function updateClassDropdown() {
+    const select = document.getElementById('classFilter');
+    const current = select.value;
+    const classes = [...new Set(allStudents.map(s => s.classSec.trim().toUpperCase()))].sort();
+    select.innerHTML = '<option value="ALL">All Classes</option>' +
+      classes.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (classes.includes(current)) select.value = current;
+  }
+
+  function formatPhoneForCall(num) {
+    const clean = (num || '').replace(/[^\d+]/g, '');
+    if (!clean) return '';
+    return clean.length === 10 ? `+91${clean}` : clean;
+  }
+
+  function formatPhoneForWA(num) {
+    const digits = (num || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.length === 10 ? `91${digits}` : digits;
+  }
+
+  function renderStudents() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const cls = document.getElementById('classFilter').value;
+
+    const filtered = allStudents.filter(s => {
+      const matchesClass = cls === 'ALL' || s.classSec.trim().toUpperCase() === cls;
+      const matchesQuery = !query ||
+        s.fullName.toLowerCase().includes(query) ||
+        String(s.rollNo).includes(query) ||
+        (s.fatherPhone && s.fatherPhone.includes(query)) ||
+        (s.motherPhone && s.motherPhone.includes(query)) ||
+        (s.fatherName && s.fatherName.toLowerCase().includes(query));
+      return matchesClass && matchesQuery;
+    });
+
+    document.getElementById('studentCount').textContent = `${filtered.length} Student${filtered.length === 1 ? '' : 's'}`;
+    const list = document.getElementById('studentList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state">No student records found.<br>Tap <b>+ Add Student</b> below to begin.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(s => {
+      const fCall = formatPhoneForCall(s.fatherPhone);
+      const fWA = formatPhoneForWA(s.fatherPhone);
+      const mCall = formatPhoneForCall(s.motherPhone);
+      const mWA = formatPhoneForWA(s.motherPhone);
+      const photoSrc = s.photo || DEFAULT_AVATAR;
+
+      return `
+        <div class="student-card">
+          <div class="card-top">
+            <img class="avatar" src="${photoSrc}" onclick="viewPhoto('${s.id}')" alt="${s.fullName}" />
+            <div class="info">
+              <div class="info-header">
+                <h3 class="student-name">${escapeHtml(s.fullName)}</h3>
+                <span class="roll-tag">Roll ${escapeHtml(s.rollNo)} • ${escapeHtml(s.classSec)}</span>
+              </div>
+              <div class="meta">Father: ${escapeHtml(s.fatherName || '—')} ${s.motherName ? '| Mother: ' + escapeHtml(s.motherName) : ''}</div>
+              ${s.notes ? `<div class="notes">${escapeHtml(s.notes)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="parent-actions">
+            ${fCall ? `
+              <div class="parent-row">
+                <span class="parent-label">👨 Father: ${escapeHtml(s.fatherPhone)}</span>
+                <div class="action-btns">
+                  <a class="btn-call" href="tel:${fCall}">📞 Call</a>
+                  <a class="btn-wa" href="https://wa.me/${fWA}" target="_blank">💬 WA</a>
+                </div>
+              </div>` : ''}
+            ${mCall ? `
+              <div class="parent-row">
+                <span class="parent-label">👩 Mother: ${escapeHtml(s.motherPhone)}</span>
+                <div class="action-btns">
+                  <a class="btn-call" href="tel:${mCall}">📞 Call</a>
+                  <a class="btn-wa" href="https://wa.me/${mWA}" target="_blank">💬 WA</a>
+                </div>
+              </div>` : ''}
+          </div>
+
+          <div class="card-footer">
+            <button class="link-btn edit-btn" onclick="editStudent('${s.id}')">✏️ Edit</button>
+            <button class="link-btn del-btn" onclick="deleteStudent('${s.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Compress uploaded photo to ~250x250 JPEG to keep DB fast & lightweight
+  function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 280;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; } }
+        else { if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; } }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        document.getElementById('photoPreview').src = currentPhotoDataUrl;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openModal() {
+    document.getElementById('studentForm').reset();
+    document.getElementById('studentId').value = '';
+    document.getElementById('modalTitle').textContent = 'Add Student';
+    currentPhotoDataUrl = '';
+    document.getElementById('photoPreview').src = DEFAULT_AVATAR;
+    document.getElementById('studentModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('studentModal').classList.remove('active');
+  }
+
+  function saveStudent(e) {
+    e.preventDefault();
+    const id = document.getElementById('studentId').value || 'stu_' + Date.now();
+    const record = {
+      id,
+      rollNo: document.getElementById('rollNo').value.trim(),
+      classSec: document.getElementById('classSec').value.trim().toUpperCase(),
+      fullName: document.getElementById('fullName').value.trim(),
+      fatherName: document.getElementById('fatherName').value.trim(),
+      fatherPhone: document.getElementById('fatherPhone').value.trim(),
+      motherName: document.getElementById('motherName').value.trim(),
+      motherPhone: document.getElementById('motherPhone').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+      photo: currentPhotoDataUrl
+    };
+
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(record);
+    tx.oncomplete = () => {
+      closeModal();
+      loadStudents();
+    };
+  }
+
+  function editStudent(id) {
+    const s = allStudents.find(item => item.id === id);
+    if (!s) return;
+    document.getElementById('studentId').value = s.id;
+    document.getElementById('rollNo').value = s.rollNo;
+    document.getElementById('classSec').value = s.classSec;
+    document.getElementById('fullName').value = s.fullName;
+    document.getElementById('fatherName').value = s.fatherName || '';
+    document.getElementById('fatherPhone').value = s.fatherPhone || '';
+    document.getElementById('motherName').value = s.motherName || '';
+    document.getElementById('motherPhone').value = s.motherPhone || '';
+    document.getElementById('notes').value = s.notes || '';
+    currentPhotoDataUrl = s.photo || '';
+    document.getElementById('photoPreview').src = currentPhotoDataUrl || DEFAULT_AVATAR;
+    document.getElementById('modalTitle').textContent = 'Edit Student';
+    document.getElementById('studentModal').classList.add('active');
+  }
+
+  function deleteStudent(id) {
+    if (!confirm('Remove this student record?')) return;
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => loadStudents();
+  }
+
+  function viewPhoto(id) {
+    const s = allStudents.find(item => item.id === id);
+    if (!s || !s.photo) return;
+    document.getElementById('fullPhotoImg').src = s.photo;
+    document.getElementById('fullPhotoCaption').textContent = `${s.fullName} (Roll ${s.rollNo} • ${s.classSec})`;
+    document.getElementById('photoViewer').classList.add('active');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(allStudents, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `student_database_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const records = JSON.parse(e.target.result);
+        if (!Array.isArray(records)) throw new Error('Invalid file');
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        records.forEach(r => { if (r.id && r.fullName) store.put(r); });
+        tx.oncomplete = () => {
+          alert(`Restored ${records.length} student records.`);
+          loadStudents();
+        };
+      } catch (err) {
+        alert('Invalid backup file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  document.getElementById('searchInput').addEventListener('input', renderStudents);
+  document.getElementById('classFilter').addEventListener('change', renderStudents);
+</script>
+</body>
+</html>
